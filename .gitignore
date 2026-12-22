@@ -1,0 +1,11 @@
+*.bundle
+*.zip
+*.mp4
+Cover.png
+Entry.md
+.env
+.env.*
+.DS_Store
+node_modules/
+playwright-report/
+test-results/
