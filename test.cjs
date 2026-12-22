@@ -36,6 +36,12 @@ test('the second payment can be the lowest point on an otherwise empty date',()=
  assert.equal(r.rule.ok,false);assert.equal(r.current.low,-10);
  assert.equal(r.alternative.later,'2027-01-24');
 });
+test('a cushion leaves real cash untouched and raises the split threshold',()=>{
+ const a=run({reserve:10000,split:true});
+ assert.equal(a.rule.need,110500);assert.equal(a.current.low,9500);
+ assert.equal(a.current.end,17500);assert.equal(a.base.gap,107000);
+ assert.throws(()=>run({reserve:170001}));
+});
 test('school credit reduces just tuition, no duplicate cash',()=>{
  const result=run({credit:100000,aid:65000});
  assert.equal(result.net,140000);assert.equal(result.base.end,31000);assert.equal(result.base.low,3000);
@@ -82,7 +88,7 @@ function oracle(p,moving=null,later=p.later,release=p.release){
  add(p.due,-p.tuition+p.credit+(moving===null?0:moving-p.fee));
  if(moving!==null)add(later,-moving);
  if(!p.exclude)add(release,p.aid);
- let balance=p.opening,low=balance;
+ let balance=p.opening-p.reserve,low=balance;
  for(const d of [...byDay.keys()].sort()){
    const [debits,deposits]=byDay.get(d);balance+=debits;low=Math.min(balance,low);balance+=deposits;
  }
@@ -96,6 +102,7 @@ test('1,200 seeded plans vs independent day buckets and every possible amount',(
    const p={...small,tuition,credit,moved:1+rand(tuition-credit),opening:rand(46),fee:rand(8),due:dt(5),later:dt(rand(6)+6),
      release:dt(2+rand(15)),aid:rand(44),exclude:rand(7)===0,split:rand(2)===1,
      entries:Array.from({length:rand(6)},()=>({date:dt(2+rand(15)),name:'Test',amount:(rand(12)+1)*(rand(5)<3?-1:1)}))};
+   p.reserve=rand(p.opening+1);
    const r=D.analyze(p),base=oracle(p),split=oracle(p,p.moved);
    assert.equal(r.base.low,base.low);assert.equal(r.trial.low,split.low);assert.equal(r.trial.end,split.end);
    const brute=later=>{for(let moved=1;moved<=tuition-credit;moved++)if(oracle(p,moved,later).low>=0)return moved;return null};

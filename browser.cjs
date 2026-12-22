@@ -41,6 +41,10 @@ const path=require('node:path');
       assert.match(await txt('deadline'),/Jan 21/);
       assert.match(await txt('why'),/1,005/);
       await fit(width+' split');
+      await click('cushion');await fill('reserve','1701');await click('save');assert.match(await txt('error'),/cannot exceed/);
+      await fill('reserve','100');await click('save');assert.equal(await txt('minimum'),'$95');
+      assert.equal(await txt('balance'),'$175');assert.match(await txt('why'),/1,105/);
+      await click('cushion');await fill('reserve','0');await click('save');assert.equal(await txt('minimum'),'$195');
       await page.locator('#delay').focus();
       await page.keyboard.press('ArrowRight');assert.match(await txt('headline'),/195/);
       for(let i=0;i<4;i++)await page.keyboard.press('ArrowRight');
@@ -80,6 +84,7 @@ const path=require('node:path');
       await click('add');await fill('name','x'.repeat(46));await fill('amount','9999999.99');await fill('date','2026-12-18');await click('save');await fit(width+' large amount');
       assert.equal(await txt('balance'),'−$9,999,039.98');
       await click('reset');await click('save');assert.equal(await txt('balance'),'$310');
+      assert.deepEqual(await page.evaluate(()=>{const ids=Array.from(document.querySelectorAll('[id]'),e=>e.id);return ids.filter((id,i)=>ids.indexOf(id)!==i)}),[]);
       assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
       console.log('PASS',width,'px');
     }

@@ -24,7 +24,7 @@ const Due = (() => {
     return out;
   }
   const sample = () => ({
-    opening:170000, tuition:240000, credit:0, due:'2027-01-08',
+    opening:170000, reserve:0, tuition:240000, credit:0, due:'2027-01-08',
     aid:165000, release:'2027-01-20', delay:0, exclude:false,
     later:'2027-01-22', moved:120000, fee:3500, split:false,
     entries:[
@@ -38,6 +38,7 @@ const Due = (() => {
   function validate(p) {
     const cash = n => Number.isSafeInteger(n) && n >= 0 && n <= LIMIT;
     requireThat(p && [p.opening,p.tuition,p.credit,p.fee,p.moved,p.aid].every(cash),'Enter non-negative amounts in cents.');
+    requireThat(cash(p.reserve) && p.reserve <= p.opening, 'The amount kept aside cannot exceed your starting cash.');
     requireThat(p.tuition > 0, 'Tuition must be more than zero.');
     requireThat(p.credit <= p.tuition, 'A school credit cannot exceed this bill.');
     requireThat(p.moved <= p.tuition - p.credit,'The later amount cannot exceed unpaid tuition.');
@@ -63,7 +64,7 @@ const Due = (() => {
     if(split) rows.push({date:later,amount:-moved || 0,key:'second',name:'Second payment',source:'plan'});
     if(p.aid && !p.exclude) rows.push({date:plus(p.release,p.delay),amount:p.aid,key:'aid',name:'Aid deposit',source:'plan'});
     rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:Number(a.amount>0)-Number(b.amount>0));
-    let balance=p.opening,low=p.opening,first=null,lowest=null,clears=null;
+    let balance=p.opening-p.reserve,low=balance,first=null,lowest=null,clears=null;
     for(const row of rows) {
       balance+=row.amount;
       row.balance=balance;
@@ -76,7 +77,7 @@ const Due = (() => {
   // With the fee included, each cent moved only raises balances in [due,later).
   // Before due and from later onward no choice of amount can help.
   function threshold(p,base,later) {
-    let need=0,prior=p.opening;
+    let need=0,prior=p.opening-p.reserve;
     for (const row of base.rows) {
       if(row.date<later) prior=row.balance;
       if(row.date<p.due) {

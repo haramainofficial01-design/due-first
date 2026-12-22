@@ -36,6 +36,7 @@
     $('years').textContent=multiYear?years[0]+'–'+years.at(-1):years[0];
     $('feeCaption').textContent=(p.split?'The first payment includes a '+fmt(p.fee)+' example fee. ':'')+
       (p.credit?fmt(p.credit)+' credited directly against tuition. ':'')+
+      (p.reserve?fmt(p.reserve)+' held back from '+fmt(p.opening)+'. All balances exclude that cushion. ':'')+
       (p.exclude&&p.aid?'Cash aid excluded. ':'')+'Bills come before deposits on the same day.';
     $('add').disabled=p.entries.length>=60;
   }
@@ -78,6 +79,7 @@
       desc='Your lowest balance is '+(c.lowest?'on '+lowPoint:'at the start')+'. You finish <b>'+paid(c.end)+'</b>'+
         (p.split&&p.fee?' after a '+fmt(p.fee)+' fee':'')+'.';
     }
+    if(p.reserve)desc+=' These figures set aside '+fmt(p.reserve)+'.';
     $('detail').innerHTML=desc;
   }
   function proposal(){
@@ -125,7 +127,10 @@
   function render(){
     a=Due.analyze(p);
     const c=a.current,rows=c.rows;
-    points=[{key:'start',name:'Starting cash',source:'plan',amount:p.opening,balance:p.opening},...rows];
+    const available=p.opening-p.reserve;
+    points=[{key:'start',name:p.reserve?'Available cash':'Starting cash',source:'plan',amount:available,balance:available},...rows];
+    $('ctitle').textContent=p.reserve?'Cash above your cushion':'Cash after each transaction';
+    $('cushion').textContent=p.reserve?'Edit cushion · '+fmt(p.reserve):'Keep some cash aside';
     multiYear=new Set([...rows.map(r=>r.date),p.due,p.later,p.release,...(a.alternative?[a.alternative.later]:[])].map(d=>d.slice(0,4))).size>1;
     $('once').setAttribute('aria-pressed',String(!p.split));
     $('split').setAttribute('aria-pressed',String(p.split));
@@ -167,16 +172,16 @@
     const q=start?{...Due.sample(),opening:null,tuition:null,aid:0,credit:0,moved:0,fee:0,due:'',later:'',release:'',entries:[]}:p;
     const intro=start?'Start with a blank plan. Saving replaces the fictional entries. You can add rent, pay and other items next.':'Use amounts in Canadian dollars. Enter dates in any order. Only the later payment must come after the due date.';
     const info='<p class="helper">'+intro+'</p>';
-    const html=info+'<div class="fields">'+money('opening','Starting cash',q.opening)+calendar('due','Tuition due',q.due)+money('tuition','Tuition before credits',q.tuition)+money('credit','Credit already applied',q.credit)+
+    const html=info+'<div class="fields">'+money('opening','Starting cash',q.opening)+money('reserve','Keep aside',q.reserve)+calendar('due','Tuition due',q.due)+money('tuition','Tuition before credits',q.tuition)+money('credit','Credit already applied',q.credit)+
       money('aid','Cash aid expected',q.aid)+calendar('release','Expected deposit',q.release).replace('required','')+'</div>'+
-      '<p class="helper">Only count a school credit if it already reduced the bill. Enter just the cash coming to your bank as aid. The delay slider applies to the expected deposit date.</p>'+
+      '<p class="helper">Money kept aside comes off starting cash. Only count a school credit if it already reduced the bill. Enter just the cash coming to your bank as aid. The delay slider applies to the expected deposit date.</p>'+
       '<h3>Possible split</h3><div class="fields">'+money('moved','Amount to pay later',q.moved)+calendar('later','Pay the rest on',q.later).replace('required','')+
       money('fee','Fee on first date',q.fee)+'<label class="check"><input type="checkbox" name="split" '+(q.split||enable?'checked':'')+'> Use the split</label></div>'+
       '<p class="helper">Leave the later date blank to model 14 days after tuition. Use zero for no fee. This calculator cannot arrange payments.</p>';
     show(start?'Use my numbers':'Edit the plan',html,v=>{
       const aid=Due.cents(v.aid);
       if(aid&&!v.release)throw Error('Add the date when cash aid is expected.');
-      const next={...q,tuition:Due.cents(v.tuition),credit:Due.cents(v.credit),opening:Due.cents(v.opening),aid,
+      const next={...q,tuition:Due.cents(v.tuition),credit:Due.cents(v.credit),opening:Due.cents(v.opening),reserve:Due.cents(v.reserve),aid,
         due:v.due,release:v.release||v.due,moved:Due.cents(v.moved),fee:Due.cents(v.fee),later:v.later||Due.plus(v.due,14),split:!!v.split,
         delay:aid&&q.aid?q.delay:0,exclude:aid&&q.aid?q.exclude:false};
       commit(next);
@@ -207,7 +212,7 @@
   function explain(){
     const sum=sign=>p.entries.filter(r=>Math.sign(r.amount)===sign).reduce((s,r)=>s+r.amount,0);
     const calc=(label,value)=>'<div class="calc"><span>'+label+'</span><b>'+fmt(value)+'</b></div>';
-    const lines=calc('Starting cash',p.opening)+calc('Cash aid counted',p.exclude?0:p.aid)+calc('Other income',sum(1))+calc('Other bills',sum(-1))+
+    const lines=calc('Starting cash',p.opening)+(p.reserve?calc('Keep aside',-p.reserve):'')+calc('Cash aid counted',p.exclude?0:p.aid)+calc('Other income',sum(1))+calc('Other bills',sum(-1))+
       calc('Tuition after school credit',-net())+calc('Split fee',p.split?-p.fee:0)+calc('Final balance',a.current.end);
     show('Follow the money','<p>Starting cash comes before the first transaction. Each step adds one deposit or subtracts one bill. Negative balances show money still needed.</p><h3>Final balance · CAD</h3>'+lines+
       '<p>Paying in full leaves a low of <b>'+fmt(a.base.low)+'</b>. '+(a.trial?'With the example split, that low is <b>'+fmt(a.trial.low)+'</b>.':'')+'</p>'+
@@ -216,6 +221,9 @@
   }
   on('how',()=>show('How it works','<p>Use the example or start with the cash you have before the first bill. Pick any entry in the ledger to edit it.</p><p>Tap points on the chart or use the arrows to trace the balance. Coral stripes show a shortfall. A positive final balance can hide an earlier gap.</p><p>Choose a split to try paying less on the first date. Move the aid slider or leave out the deposit to test a delay.</p><p>This is a planning exercise. Confirm dates and fees with your school before relying on them. No account, upload, automatic save or payment is involved. Reloading clears your changes.</p>'));
   on('math',explain);on('ask',questions);
+  on('cushion',()=>show('Leave room for surprises',
+    '<p>Of your '+fmt(p.opening)+' in starting cash, how much should stay untouched? We’ll check every bill against the remaining amount.</p><div class="fields">'+money('reserve','Keep aside (CAD)',p.reserve)+'</div><p class="helper">This sets a planning target. No money moves. Enter 0 to remove the cushion.</p>',
+    v=>{const next={...p,reserve:Due.cents(v.reserve)};Due.validate(next);p=next;render()},'Check the plan'));
   on('close',()=>dlg.close());on('cancel',()=>dlg.close());
   on('terms',()=>planDialog(false));on('edit',()=>planDialog(false));on('mine',()=>planDialog(!personal));
   on('once',()=>selectSplit(false));on('split',()=>selectSplit(true));

@@ -110,7 +110,8 @@ h2{font-size:33px;letter-spacing:-.035em}
 .totals strong{font-size:17px;font-weight:600}
 .totals .negative{color:var(--warn)}
 .fine{padding-top:18px;font-size:13px}
-.privacy{display:flex;justify-content:center;gap:6px;align-items:center;margin-top:28px;font-size:13px}
+#cushion{display:flex;margin:15px auto 0}
+.privacy{display:flex;justify-content:center;gap:6px;align-items:center;margin-top:10px;font-size:13px}
 .privacy .ico{width:16px}
 footer{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:13px 0 22px}
 footer .link{flex:none}
