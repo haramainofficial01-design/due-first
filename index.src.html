@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#183f38">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Due First — a student cash calendar</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="sprite" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 44 44">
+    <g transform="rotate(-9 22 22)"><rect x="3" y="6" width="37" height="34" rx="6" fill="#173f38"/><path d="M3 15h37M12 4v6m18-6v6" stroke="#ed673f" stroke-width="4" stroke-linecap="round"/><path d="m12 26 6 6 12-12" stroke="#fcf7e7" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+  <symbol id="ico-edit" viewBox="0 0 24 24"><path d="m4 15-1 6 6-1L21 8l-5-5Zm10-10 5 5"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+  <symbol id="note" viewBox="0 0 24 24"><path d="M5 3h14v14l-5 4H5Zm4 5h6m-6 4h4m1 9v-5h5"/></symbol>
+  <symbol id="undo" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></symbol>
+</svg>
+<a href="#numbers" class="skip">Skip to transactions</a>
+<header>
+  <div class="brand"><svg width="40" height="40" aria-hidden="true"><use href="#mark"/></svg>Due First<span>.</span></div>
+  <nav aria-label="Plan">
+    <button id="how">How it works</button>
+    <button id="reset"><svg class="ico" aria-hidden="true"><use href="#undo"/></svg><span>Reset<span class="optional"> example</span></span></button>
+    <button id="mine" class="solid">Use my numbers <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button>
+  </nav>
+</header>
+<main>
+  <section class="desk" aria-label="Compare payment dates">
+    <div class="row switchRow">
+      <div class="seg" role="group" aria-label="Tuition options">
+        <button id="once" aria-pressed="true">Pay in full</button>
+        <button id="split" aria-pressed="false">Try a split</button>
+      </div>
+      <button class="link" id="terms">Edit split <svg class="ico" aria-hidden="true"><use href="#ico-edit"/></svg></button>
+    </div>
+    <div id="summary" aria-live="polite" aria-atomic="true">
+      <h1 id="headline"></h1><p id="detail"></p>
+    </div>
+    <figure aria-labelledby="ctitle">
+      <figcaption class="row"><span id="ctitle" class="label">Cash after each transaction</span><span id="unit">CAD</span></figcaption>
+      <div id="chart"></div>
+      <div class="row inspect">
+        <button class="icon" id="prev" aria-label="Previous balance"><svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button>
+        <span id="pointRead" aria-live="polite"></span>
+        <button class="icon" id="next" aria-label="Next balance"><svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+    </figure>
+    <section id="lag" aria-label="Aid timing">
+      <div class="row"><label for="delay" class="subhead">What if aid arrives late?</label><output for="delay" id="offset"></output></div>
+      <input type="range" min="0" max="30" value="0" id="delay" aria-describedby="deposit">
+      <div class="row"><span id="deposit"></span><label class="check"><input type="checkbox" id="exclude"> Without aid</label></div>
+      <p id="deadline"></p>
+    </section>
+    <section class="answer" aria-labelledby="atitle">
+      <h2 id="atitle"></h2>
+      <p id="why"></p>
+      <div class="answers"><button class="solid" id="try"></button><button class="link" id="ask"><svg class="ico" aria-hidden="true"><use href="#note"/></svg> Questions for my school</button></div>
+    </section>
+  </section>
+  <aside id="numbers" tabindex="-1" aria-label="Transactions">
+    <div class="receipt">
+      <div class="row"><span class="label" id="status">Example · CAD</span><span class="label" id="years"></span></div>
+      <div class="row paperHead"><h2>Money in &amp; out</h2><button id="edit" class="link"><svg class="ico" aria-hidden="true"><use href="#ico-edit"/></svg> Edit plan</button></div>
+      <div id="items"></div>
+      <button id="add"><svg class="ico" aria-hidden="true"><use href="#plus"/></svg> Add a transaction</button>
+      <div class="totals">
+        <div class="row"><span>Lowest balance</span><strong id="minimum"></strong></div>
+        <div class="row"><span>Final balance</span><strong id="balance"></strong></div>
+      </div>
+      <p id="feeCaption" class="fine"></p>
+    </div>
+    <div id="compare" hidden></div>
+    <p class="privacy"><svg class="ico" aria-hidden="true"><use href="#lock"/></svg> Numbers stay in this tab. Reload to clear.</p>
+  </aside>
+</main>
+<footer><span>Planning example only. Confirm dates, fees and payment options with your school.</span><button class="link" id="math">See the math <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button></footer>
+<dialog id="dialog" aria-labelledby="title">
+  <form id="form" method="dialog" autocomplete="off">
+    <div class="row"><h2 id="title"></h2><button type="button" class="icon" aria-label="Close" id="close"><svg class="ico" aria-hidden="true"><use href="#cross"/></svg></button></div>
+    <div id="formBody"></div>
+    <p id="error" role="alert"></p>
+    <div class="formActions"><button type="button" id="remove">Remove item</button><button type="button" id="cancel">Cancel</button><button type="submit" id="save" class="solid">Save</button></div>
+  </form>
+</dialog>
+<noscript>This offline calculator needs JavaScript enabled in a browser.</noscript>
+<script>/*ENGINE*/</script>
+<script>/*UI*/</script>
+</body>
+</html>
