@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#183f38">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Due First — a student cash calendar</title>
+<style>:root{--paper:#f8f7f0;--ink:#153d36;--quiet:#536963;--line:#d2d9ce;--mint:#deebdf;--warn:#b43a20;--sun:#ffce6b;--accent:#e65932;--serif:"Iowan Old Style","Baskerville","Georgia","Times New Roman",serif;--mono:"SFMono-Regular","Menlo","Consolas",monospace;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,button,input,select,textarea{font-family:"Helvetica Neue",Arial,sans-serif;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--paper);-webkit-font-smoothing:antialiased;line-height:1.45}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:transparent;border:0;cursor:pointer;font-weight:550;min-height:40px;font-size:14px;border-radius:8px;padding:7px 11px;color:var(--ink);transition:color .15s,background .15s,box-shadow .15s}
+button:hover{background:#153d360e}
+button:disabled{cursor:default;opacity:.42}
+:focus-visible{outline:3px solid #2765ac;outline-offset:3px}
+a{color:inherit}
+.ico{flex:none;width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sprite{position:absolute;overflow:hidden}
+.skip{position:absolute;left:0;top:-100px;background:white;padding:10px;z-index:2}
+.skip:focus{top:0}
+.solid{background:var(--ink);color:#fffef8;padding:11px 18px;border-radius:30px;font-weight:600}
+.solid:hover{background:#28574f}
+.link{padding:3px 0;color:var(--ink);font-weight:550;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#83968b}
+.link:hover{text-decoration-color:var(--ink);background:none}
+.icon{width:37px;height:37px;min-height:37px;padding:0;border-radius:50%;border:1px solid var(--line);flex:none}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header,main,footer{width:min(91%,1180px);margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:87px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;font:700 33px/1 var(--serif);letter-spacing:-1.55px;white-space:nowrap}
+.brand span{color:var(--accent)}
+.brand svg{margin-right:10px}
+nav{display:flex;align-items:center;gap:13px}
+main{display:grid;grid-template-columns:minmax(0,1.56fr) minmax(350px,1fr);gap:clamp(35px,6.1vw,98px);padding:40px 0 31px}
+.seg{display:flex;align-items:center;background:#e7ebe1;border-radius:40px;padding:4px}
+.seg button{border-radius:40px;padding:7px 22px;min-height:36px}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+#terms .ico{width:15px}
+#summary{padding:27px 0 20px}
+h1,h2,p,figure{margin:0}
+h1,h2{font-family:var(--serif);font-weight:500;line-height:1.05;letter-spacing:-.046em}
+h1{font-size:clamp(48px,5.1vw,74px);text-wrap:balance;overflow-wrap:anywhere}
+h1 em{color:var(--warn);font-weight:500;white-space:nowrap}
+h1.good em{color:#146753}
+h1.long{font-size:clamp(31px,3.4vw,51px)}
+#detail{margin-top:13px;font-size:18px;line-height:1.48;min-height:2.5em;color:#385850;max-width:580px}
+#detail b{color:var(--ink);font-weight:620}
+.label,#unit{font:600 11.5px/1.35 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--quiet)}
+#unit{font-weight:500}
+figure{padding-top:9px}
+#chart{width:100%;margin-top:7px;position:relative}
+#chart svg{width:100%;height:auto;display:block;overflow:visible}
+#chart g[data-index]{cursor:pointer}
+#chart g[data-index]:hover .dot{stroke:var(--sun);stroke-width:4}
+#chart .num{font-family:var(--mono);font-size:12px;fill:var(--quiet)}
+#chart .callout{font-family:var(--mono);font-size:12px;font-weight:bold;fill:white}
+.inspect{border-top:1px solid var(--line);padding-top:10px;margin-top:2px;text-align:center;font-size:14px}
+.inspect #prev svg{transform:rotate(180deg)}
+#pointRead{min-width:0;overflow-wrap:anywhere;line-height:1.35}
+#pointRead span{font-weight:650}
+#pointRead .debt{color:var(--warn)}
+#lag{border-top:1px solid var(--line);margin-top:10px;padding:18px 0}
+#deadline{margin-top:6px;font-size:14px;color:var(--ink);line-height:1.45}
+#deadline b{color:#164438;padding:1px 3px;background:#daead9}
+#deadline.late b{background:#fce3d5;color:#913421}
+#compare{padding:25px 9px 0}
+#compare table{width:100%;font-size:14px;border-collapse:collapse}
+#compare td,#compare th{padding:7px 0;text-align:right;border-bottom:1px solid #d2d9ce}
+#compare td{font-family:var(--mono)}
+#compare th:first-child{text-align:left}
+#compare thead th{font:600 11px var(--mono);color:var(--quiet);text-transform:uppercase;letter-spacing:.055em}
+#compare .isPlan{background:linear-gradient(90deg,#dfeadf,transparent)}
+#compare .negative{color:var(--warn)}
+@media(max-width:460px){#compare table{font-size:12px}#compare{padding-left:0;padding-right:0}}
+@media(min-width:1000px) and (max-height:825px){header{min-height:70px}main{padding-top:27px}#summary{padding:23px 0 12px}#lag{padding:11px 0 16px}#detail{font-size:17px}.item{min-height:44px;padding-top:9px;padding-bottom:9px}}
+.subhead{font-size:18px;font-weight:600;letter-spacing:-.025em}
+#offset{font:600 14px/1.4 var(--mono);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;width:100%;height:33px;display:block;cursor:pointer;margin:5px 0 1px;accent-color:var(--ink)}
+input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--ink) var(--fill),#d7dfd2 var(--fill));height:6px;border-radius:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;border:3px solid var(--ink);background:var(--sun);border-radius:50%;width:22px;height:22px;margin-top:-8px}
+input[type=range]::-moz-range-track{background:#d7dfd2;height:6px;border-radius:6px}
+input[type=range]::-moz-range-progress{background:var(--ink);height:6px;border-radius:6px}
+input[type=range]::-moz-range-thumb{border:3px solid var(--ink);background:var(--sun);border-radius:50%;width:17px;height:17px}
+input:disabled{opacity:.46;cursor:default}
+.check{display:flex;align-items:center;font-size:14px;gap:7px;cursor:pointer;flex-shrink:0;min-height:32px}
+.check input{margin:0;width:17px;height:17px;accent-color:var(--ink)}
+#deposit,.fine,.privacy,footer,.helper{font-size:14px;color:var(--quiet)}
+.answer{background:var(--mint);padding:25px 26px;border-radius:18px}
+h2{font-size:33px;letter-spacing:-.035em}
+.answer h2{font-size:30px}
+.answer p{margin:10px 0 14px;font-size:16px;text-wrap:pretty}
+.answers{display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center}
+#numbers{min-width:0}
+.receipt{position:relative;padding:29px clamp(21px,2.35vw,34px) 34px;background:#fffdf6;border-radius:5px 5px 0 0;filter:drop-shadow(0 9px 14px #4135120c) drop-shadow(0 1px 2px #183e3716)}
+.receipt:after,.receipt:before{content:"";position:absolute;left:0;right:0;height:9px;bottom:-8px;background:linear-gradient(135deg,#fffdf6 50%,transparent 51%) 0 0/16px 9px repeat-x,linear-gradient(225deg,#fffdf6 50%,transparent 51%) 0 0/16px 9px repeat-x}
+.receipt:before{top:0;bottom:auto;background:repeating-linear-gradient(112deg,var(--ink) 0 12px,#fffdf6 12px 18px,var(--accent) 18px 29px,#fffdf6 29px 35px);height:5px;border-radius:5px 5px 0 0}
+.paperHead{padding:17px 0 12px;border-bottom:1.5px dashed #bbc6b8}
+.paperHead h2{font-size:clamp(26px,2.35vw,34px)}
+.paperHead .link{flex:none}
+.item{display:grid;width:calc(100% + 18px);margin:0 -9px;grid-template-columns:59px 1fr max-content;gap:6px 9px;align-items:center;border-radius:7px;padding:11px 9px;min-height:49px;text-align:left;position:relative}
+.item+.item{border-top:1px solid #e9ebe1}
+.item:hover{background:#e8eee5}
+.item .day{font:12px/1.4 var(--mono);color:var(--quiet)}
+.item .title{font-weight:500;overflow-wrap:anywhere;font-size:15px}
+.item .amt,.totals strong{font:500 14px/1.4 var(--mono);text-align:right}
+.item .amt.up{font-weight:bold;color:#006d51}
+.item .amt.neutral{color:var(--ink)}
+.item.bad{background:#fce7da;color:#953116}
+.item.bad .day{color:#923319}
+.item.bad .title{font-weight:650}
+.item.bad:hover{background:#ffddc8}
+.item.active:before{content:"";position:absolute;left:-5px;top:calc(50% - 7px);height:14px;width:3px;background:currentColor;border-radius:8px}
+#add{margin:7px 0 10px -9px;font-size:14px}
+.totals{border-top:1.5px dashed #bbc6b8;padding:17px 0 0;font-size:15px}
+.totals .row+.row{margin-top:8px}
+.totals .row:last-child{font-weight:650}
+.totals strong{font-size:17px;font-weight:600}
+.totals .negative{color:var(--warn)}
+.fine{padding-top:18px;font-size:13px}
+#cushion{display:flex;margin:15px auto 0}
+.privacy{display:flex;justify-content:center;gap:6px;align-items:center;margin-top:10px;font-size:13px}
+.privacy .ico{width:16px}
+footer{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:13px 0 22px}
+footer .link{flex:none}
+dialog{width:min(540px,94vw);max-height:90dvh;color:var(--ink);background:var(--paper);border:0;border-radius:22px;padding:28px;box-shadow:0 25px 80px #041d1833;overscroll-behavior:contain}
+dialog::backdrop{background:#0b2822a3}
+dialog p{margin-top:13px;text-wrap:pretty}
+dialog h2{font-size:32px}
+dialog h3{margin-bottom:3px;font-size:17px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 14px;margin-top:17px}
+.field{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:550}
+.field.wide{grid-column:1/-1}
+.field input,.field select,textarea{padding:9px 11px;background:#fffefb;border-radius:8px;border:1px solid #a6b5a8;width:100%;min-width:0;min-height:43px}
+textarea{resize:vertical;line-height:1.5;margin-top:14px}
+#error{color:var(--warn);font-weight:550}
+#error:empty{display:none}
+.formActions{display:flex;gap:10px;margin-top:22px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+#remove{margin-right:auto;color:var(--warn)}
+.calc{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.calc b{font:600 15px/1.4 var(--mono);flex-shrink:0}
+@media(max-width:1050px){
+  main{gap:34px;grid-template-columns:minmax(0,1.35fr) minmax(340px,1fr)}
+  #detail{font-size:17px} .item{column-gap:6px;grid-template-columns:57px 1fr max-content}
+  .item .title{font-size:14px}.item .amt{font-size:13px}
+  .seg button{padding:7px 15px}
+}
+@media(max-width:839px){
+  main,header,footer{width:min(91%,640px)}
+  main{display:flex;flex-direction:column;padding-top:27px;gap:26px}
+  .optional{display:none}
+  header{min-height:74px}
+  nav{gap:3px}
+  .brand{font-size:29px}
+  .brand svg{width:32px;height:32px;margin-right:6px}
+  nav .solid{padding:10px 15px}
+  .receipt{padding:28px}
+  .item .title,.item .amt{font-size:15px}
+  .item{grid-template-columns:66px 1fr max-content}
+  h1{font-size:clamp(47px,9vw,68px)}
+  #summary{padding:24px 0 14px}#detail{min-height:0}
+  .paperHead h2{font-size:32px}
+}
+@media(max-width:600px){
+  main,header,footer{width:90%}header{position:relative;min-height:69px;gap:2px}
+  #how{position:absolute;left:0;top:calc(100% + 10px);padding-left:0;font-size:13px;min-height:28px}
+  #reset{position:absolute;right:0;top:calc(100% + 10px);min-height:28px;font-size:13px;padding-right:0}
+  main{padding-top:52px;gap:23px}nav .solid{font-size:13px}
+  .brand{font-size:27px}
+  .label,#unit{font-size:10px}
+  #summary{padding:20px 0 13px}#detail{font-size:16px;margin-top:9px}
+  h1{font-size:clamp(39px,10.7vw,59px)}
+  h1.long em{white-space:normal}
+  .seg button{font-size:13px;padding:6px 14px}
+  #terms{font-size:13px} .row{gap:9px}
+  .inspect{font-size:13px}#pointRead small{display:none}
+  #lag{padding:16px 0 17px}
+  #deposit,.check,#deadline{font-size:13px}.subhead{font-size:16px}#offset{font-size:12px}
+  .answer{padding:20px 18px}.answer h2{font-size:26px}.answer p{font-size:15px}
+  .answers{gap:8px 15px}.answers button{font-size:13px}
+  .receipt{padding:24px 20px 28px}.item{grid-template-columns:54px 1fr max-content}
+  .item .title{font-size:14px}.item .amt{font-size:13px}.paperHead h2{font-size:27px}
+  .item .day{font-size:11px}
+  footer{display:block;font-size:13px}footer button{display:flex}
+  dialog{padding:21px 18px}
+  .fields{gap:10px}.field{font-size:13px}
+  .field input,.field select{padding:9px 6px}
+}
+@media(max-width:365px){
+  .brand svg,nav .solid svg,.paperHead .link svg,#terms svg{display:none}
+  .seg button{padding:6px 10px}.seg{padding:3px}.receipt{padding:23px 15px 25px}
+  .fields{display:flex;flex-direction:column}
+  .answer .solid{width:100%}.item .amt{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{header nav,button:not(.item),input,.inspect,.privacy{display:none!important}body{background:white}main{display:block;width:100%;padding:10px 0}.receipt,.answer,figure{break-inside:avoid}.receipt{filter:none}.item{min-height:28px;padding:5px}.seg button[aria-pressed=true]{display:block!important;color:#153d36}#numbers{margin-top:16px}.check{display:none}header{min-height:58px}}</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="sprite" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 44 44">
+    <g transform="rotate(-9 22 22)"><rect x="3" y="6" width="37" height="34" rx="6" fill="#173f38"/><path d="M3 15h37M12 4v6m18-6v6" stroke="#ed673f" stroke-width="4" stroke-linecap="round"/><path d="m12 26 6 6 12-12" stroke="#fcf7e7" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+  <symbol id="ico-edit" viewBox="0 0 24 24"><path d="m4 15-1 6 6-1L21 8l-5-5Zm10-10 5 5"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+  <symbol id="note" viewBox="0 0 24 24"><path d="M5 3h14v14l-5 4H5Zm4 5h6m-6 4h4m1 9v-5h5"/></symbol>
+  <symbol id="undo" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></symbol>
+</svg>
+<a href="#numbers" class="skip">Skip to transactions</a>
+<header>
+  <div class="brand"><svg width="40" height="40" aria-hidden="true"><use href="#mark"/></svg>Due First<span>.</span></div>
+  <nav aria-label="Plan">
+    <button id="how">How it works</button>
+    <button id="reset"><svg class="ico" aria-hidden="true"><use href="#undo"/></svg><span>Reset<span class="optional"> example</span></span></button>
+    <button id="mine" class="solid">Use my numbers <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button>
+  </nav>
+</header>
+<main>
+  <section class="desk" aria-label="Compare payment dates">
+    <div class="row switchRow">
+      <div class="seg" role="group" aria-label="Tuition options">
+        <button id="once" aria-pressed="true">Pay in full</button>
+        <button id="split" aria-pressed="false">Try a split</button>
+      </div>
+      <button class="link" id="terms">Edit split <svg class="ico" aria-hidden="true"><use href="#ico-edit"/></svg></button>
+    </div>
+    <div id="summary" aria-live="polite" aria-atomic="true">
+      <h1 id="headline"></h1><p id="detail"></p>
+    </div>
+    <figure aria-labelledby="ctitle">
+      <figcaption class="row"><span id="ctitle" class="label">Cash after each transaction</span><span id="unit">CAD</span></figcaption>
+      <div id="chart"></div>
+      <div class="row inspect">
+        <button class="icon" id="prev" aria-label="Previous balance"><svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button>
+        <span id="pointRead" aria-live="polite"></span>
+        <button class="icon" id="next" aria-label="Next balance"><svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+    </figure>
+    <section id="lag" aria-label="Aid timing">
+      <div class="row"><label for="delay" class="subhead">What if aid arrives late?</label><output for="delay" id="offset"></output></div>
+      <input type="range" min="0" max="30" value="0" id="delay" aria-describedby="deposit">
+      <div class="row"><span id="deposit"></span><label class="check"><input type="checkbox" id="exclude"> Without aid</label></div>
+      <p id="deadline"></p>
+    </section>
+    <section class="answer" aria-labelledby="atitle">
+      <h2 id="atitle"></h2>
+      <p id="why"></p>
+      <div class="answers"><button class="solid" id="try"></button><button class="link" id="ask"><svg class="ico" aria-hidden="true"><use href="#note"/></svg> Questions for my school</button></div>
+    </section>
+  </section>
+  <aside id="numbers" tabindex="-1" aria-label="Transactions">
+    <div class="receipt">
+      <div class="row"><span class="label" id="status">Example · CAD</span><span class="label" id="years"></span></div>
+      <div class="row paperHead"><h2>Money in &amp; out</h2><button id="edit" class="link"><svg class="ico" aria-hidden="true"><use href="#ico-edit"/></svg> Edit plan</button></div>
+      <div id="items"></div>
+      <button id="add"><svg class="ico" aria-hidden="true"><use href="#plus"/></svg> Add a transaction</button>
+      <div class="totals">
+        <div class="row"><span>Lowest balance</span><strong id="minimum"></strong></div>
+        <div class="row"><span>Final balance</span><strong id="balance"></strong></div>
+      </div>
+      <p id="feeCaption" class="fine"></p>
+    </div>
+    <div id="compare" hidden></div><button class="link" id="cushion">Keep some cash aside</button>
+    <p class="privacy"><svg class="ico" aria-hidden="true"><use href="#lock"/></svg> Numbers stay in this tab. Reload to clear.</p>
+  </aside>
+</main>
+<footer><span>Planning example only. Confirm dates, fees and payment options with your school.</span><button class="link" id="math">See the math <svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button></footer>
+<dialog id="dialog" aria-labelledby="title">
+  <form id="form" method="dialog" autocomplete="off">
+    <div class="row"><h2 id="title"></h2><button type="button" class="icon" aria-label="Close" id="close"><svg class="ico" aria-hidden="true"><use href="#cross"/></svg></button></div>
+    <div id="formBody"></div>
+    <p id="error" role="alert"></p>
+    <div class="formActions"><button type="button" id="remove">Remove item</button><button type="button" id="cancel">Cancel</button><button type="submit" id="save" class="solid">Save</button></div>
+  </form>
+</dialog>
+<noscript>This offline calculator needs JavaScript enabled in a browser.</noscript>
+<script>/* Due First • all amounts are integer cents. No clock, browser or network here. */
+'use strict';
+const Due = (() => {
+  const LIMIT = 999999999;
+  const requireThat = (ok, msg) => { if (!ok) throw new Error(msg); };
+  function cents(raw) {
+    const text = String(raw).trim();
+    requireThat(/^(?:\d{1,7}|\d{1,3}(?:,\d{3}){1,2})(?:\.\d{1,2})?$/.test(text),
+      'Enter an amount such as 650 or 650.25, with up to seven digits before the decimal.');
+    const [whole, part=''] = text.replace(/,/g,'').split('.');
+    const result = Number(whole)*100 + Number(part.padEnd(2,'0'));
+    requireThat(result <= LIMIT, 'The maximum is 9,999,999.99.');
+    return result;
+  }
+  function validDay(s) {
+    if (typeof s !== 'string' || !/^(19|20|21)\d\d-\d\d-\d\d$/.test(s)) return false;
+    const d = new Date(s+'T00:00:00Z');
+    return Number.isFinite(+d) && d.toISOString().slice(0,10) === s;
+  }
+  function plus(s,days) {
+    requireThat(validDay(s) && Number.isInteger(days), 'Check the date.');
+    const out = new Date(Date.parse(s+'T00:00:00Z')+days*86400000).toISOString().slice(0,10);
+    requireThat(validDay(out),'Please keep all dates between 1900 and 2199.');
+    return out;
+  }
+  const sample = () => ({
+    opening:170000, reserve:0, tuition:240000, credit:0, due:'2027-01-08',
+    aid:165000, release:'2027-01-20', delay:0, exclude:false,
+    later:'2027-01-22', moved:120000, fee:3500, split:false,
+    entries:[
+      {name:'Books',date:'2027-01-04',amount:-18000},
+      {name:'Transit pass',date:'2027-01-05',amount:-9000},
+      {name:'Part-time pay',date:'2027-01-25',amount:36000},
+      {name:'Rent',date:'2027-02-01',amount:-62000},
+      {name:'Lab supplies',date:'2027-02-10',amount:-11000}
+    ]
+  });
+  function validate(p) {
+    const cash = n => Number.isSafeInteger(n) && n >= 0 && n <= LIMIT;
+    requireThat(p && [p.opening,p.tuition,p.credit,p.fee,p.moved,p.aid].every(cash),'Enter non-negative amounts in cents.');
+    requireThat(cash(p.reserve) && p.reserve <= p.opening, 'The amount kept aside cannot exceed your starting cash.');
+    requireThat(p.tuition > 0, 'Tuition must be more than zero.');
+    requireThat(p.credit <= p.tuition, 'A school credit cannot exceed this bill.');
+    requireThat(p.moved <= p.tuition - p.credit,'The later amount cannot exceed unpaid tuition.');
+    requireThat(!p.split || p.moved > 0, 'Enter how much tuition would move to the later date.');
+    requireThat([p.due,p.later,p.release].every(validDay) && p.later > p.due,'Use valid dates and put the second payment after tuition is due.');
+    requireThat(Number.isInteger(p.delay) && p.delay>=0 && p.delay<=30,'Use a delay of 0 to 30 days.');
+    requireThat(typeof p.exclude === 'boolean' && typeof p.split === 'boolean','Invalid plan.');
+    plus(p.release,30);
+    requireThat(Array.isArray(p.entries) && p.entries.length<=60,'Use up to 60 additional transactions.');
+    for(const row of p.entries) {
+      requireThat(row && typeof row.name==='string' && row.name.trim().length>0 && row.name.length<=46 &&
+        !/[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/.test(row.name),'Use a short, single-line transaction name.');
+      requireThat(validDay(row.date),'Check the transaction date.');
+      requireThat(cash(Math.abs(row.amount)) && row.amount !== 0 && Number.isInteger(row.amount),'Enter a transaction above zero.');
+    }
+  }
+  // Equal dates sort bills before deposits. The order within a group is stable.
+  function walk(p, split, moved=p.moved, later=p.later) {
+    const net = p.tuition - p.credit;
+    const rows = p.entries.map((row,i)=>({...row,key:'item-'+i,source:'item',i}));
+    rows.push({date:p.due,amount:-(net-(split?moved:0)+(split?p.fee:0)) || 0,
+      key:'tuition',name:split?'First payment'+(p.fee?' + fee':''):(net?'Tuition':'Tuition covered'),source:'plan'});
+    if(split) rows.push({date:later,amount:-moved || 0,key:'second',name:'Second payment',source:'plan'});
+    if(p.aid && !p.exclude) rows.push({date:plus(p.release,p.delay),amount:p.aid,key:'aid',name:'Aid deposit',source:'plan'});
+    rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:Number(a.amount>0)-Number(b.amount>0));
+    let balance=p.opening-p.reserve,low=balance,first=null,lowest=null,clears=null;
+    for(const row of rows) {
+      balance+=row.amount;
+      row.balance=balance;
+      if(balance<low) { low=balance;lowest=row; }
+      if(!first && balance<0) first=row;
+      if(first && !clears && balance>=0) clears=row;
+    }
+    return {rows,low,first,lowest,clears,end:balance,gap:Math.max(0,-low)};
+  }
+  // With the fee included, each cent moved only raises balances in [due,later).
+  // Before due and from later onward no choice of amount can help.
+  function threshold(p,base,later) {
+    let need=0,prior=p.opening-p.reserve;
+    for (const row of base.rows) {
+      if(row.date<later) prior=row.balance;
+      if(row.date<p.due) {
+        if(row.balance<0) return {ok:false,reason:'early',row};
+      } else if(row.date>=later) {
+        if(row.balance-p.fee<0) return {ok:false,reason:'late',row};
+      } else {
+        need=Math.max(need,p.fee-row.balance);
+      }
+    }
+    // A later payment can itself create a new low, even if the date had no bills.
+    if(prior < p.fee) return {ok:false,reason:'late',row:{date:later,key:'second'}};
+    if(need>p.tuition-p.credit) return {ok:false,reason:'limit',need};
+    return {ok:true,need};
+  }
+  function lastDeposit(p) {
+    if (!p.aid) return {kind:'none'};
+    // Remove the single cash deposit and find the first bill it must precede.
+    // If adding the entire deposit then would still leave a later deficit,
+    // changing its date alone can never balance the selected schedule.
+    const stripped = walk({...p, exclude:true},p.split);
+    if (!stripped.gap) return {kind:'optional'};
+    if (stripped.gap>p.aid) return {kind:'insufficient',extra:stripped.gap-p.aid};
+    const bill = stripped.first;
+    if (bill.date==='1900-01-01') return {kind:'before',bill};
+    const day=plus(bill.date,-1);
+    const buffer=(Date.parse(day+'T00:00:00Z')-Date.parse(p.release+'T00:00:00Z'))/86400000;
+    return {kind:'by',day,bill,buffer};
+  }
+  function analyze(p) {
+    validate(p);
+    const net=p.tuition-p.credit,base=walk(p,false);
+    const trial=net && p.moved ? walk(p,true) : null;
+    const current=p.split ? trial : base;
+    const rule=threshold(p,base,p.later);
+    let alternative=null;
+    if(!rule.ok && rule.reason==='late' && net>0) {
+      const dates = [...new Set(base.rows.filter(r=>r.amount>0 && r.date>=p.later &&
+        r.date<'2199-12-31').map(r=>plus(r.date,1)))];
+      for(const later of dates) {
+        const alt=threshold(p,base,later);
+        if(alt.ok && alt.need>0) { alternative={later,need:alt.need};break; }
+      }
+    }
+    return {net,base,trial,current,rule,alternative,deadline:lastDeposit(p),arrival:p.exclude||!p.aid ? null:plus(p.release,p.delay)};
+  }
+  return Object.freeze({cents,validDay,plus,sample,analyze,validate});
+})();
+if (typeof module !== 'undefined') module.exports = Due;
+/* Every plotted step belongs to a real row. Positions follow transaction order. */
+'use strict';
+function cashChart(el,points,idx,fmt,date) {
+  const width=Math.max(266,Math.floor(el.getBoundingClientRect().width));
+  const small=width<460,height=small?203:228;
+  const x0=8,x1=width-10,top=33,bottom=height-36;
+  const values=points.map(r=>r.balance);
+  const hi=Math.max(...values,0),lo=Math.min(...values,0);
+  const range=(hi-lo)||1;
+  const x=i=>Math.round(x0+(x1-x0)*i/(values.length-1));
+  const y=v=>Math.round(top+(hi-v)/range*(bottom-top));
+  const zero=y(0);
+  const path=values.map((v,i)=>(i?'H'+x(i)+'V':'M'+x(i)+' ')+y(v)).join(' ');
+  const area=path+' V'+zero+'H'+x0+'Z';
+  const hot=points[idx],pos=x(idx),val=y(hot.balance);
+  const bubble=fmt(hot.balance);
+  const bw=Math.max(54,Math.round(bubble.length*7.7+19));
+  const bx=Math.min(width-bw-2,Math.max(3,pos-bw/2));
+  const by=val-32;
+  const bcol=hot.balance<0?'#ae391f':'#183f38';
+  let out='<svg aria-hidden="true" viewBox="0 0 '+width+' '+height+'" xmlns="http://www.w3.org/2000/svg">';
+  out+='<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(34)"><rect width="7" height="7" fill="#fbe2d6"/><line x1="0" x2="0" y1="0" y2="7" stroke="#df906e" stroke-width="2"/></pattern>';
+  out+='<clipPath id="credit"><rect x="0" y="0" width="'+width+'" height="'+zero+'"/></clipPath><clipPath id="debt"><rect x="0" y="'+zero+'" width="'+width+'" height="'+height+'"/></clipPath></defs>';
+  for(const n of [top,(top+bottom)/2,bottom]) {
+    if(Math.abs(zero-n)>12)out+='<path d="M'+x0+' '+n+'H'+x1+'" stroke="#d4dbd0" stroke-dasharray="2 5" fill="none"/>';
+  }
+  out+='<path d="'+area+'" fill="#c5e2cd" clip-path="url(#credit)"/><path d="'+area+'" fill="url(#hatch)" clip-path="url(#debt)"/>';
+  out+='<path d="M'+x0+' '+zero+'H'+x1+'" stroke="#7d9587" stroke-width="1.1" stroke-dasharray="5 4"/>';
+  out+='<path d="M'+pos+' '+top+'V'+(bottom+5)+'" stroke="#597d70" stroke-dasharray="3 3" opacity=".62"/>';
+  for (const [clip,color] of [['credit','#17664d'],['debt','#c44827']]) {
+    out+='<path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="3" stroke-linejoin="round" clip-path="url(#'+clip+')"/>';
+  }
+  const count=values.length;
+  const slot=(x1-x0)/(count-1);
+  const stride=Math.max(1,Math.ceil((small?62:72)/slot));
+  const last=count-1;
+  for(let i=0;i<count;i++) {
+    if(i!==last && i>0 && (i%stride!==0 || x1-x(i)<60))continue;
+    const anchor=i===0?'start':i===last?'end':'middle';
+    out+='<text x="'+x(i)+'" y="'+(height-10)+'" text-anchor="'+anchor+'" class="num">'+(i===0?'Start':date(points[i].date))+'</text>';
+  }
+  if(zero>top+16 && !points.slice(0,Math.ceil(54/slot)).some(r=>Math.abs(y(r.balance)-zero)<16)){
+    out+='<rect x="5" y="'+(zero-10)+'" width="23" height="19" rx="5" fill="#f8f7f0"/><text x="9" y="'+(zero+4)+'" class="num">$0</text>';
+  }
+  for(const [i,v] of values.entries()){
+    out+='<g data-index="'+i+'"><rect x="'+(x(i)-slot/2)+'" y="0" width="'+slot+'" height="'+height+'" fill="transparent"/>';
+    if(i===idx || slot>14)out+='<circle class="dot" cx="'+x(i)+'" cy="'+y(v)+'" r="'+(i===idx?6.4:4.3)+'" fill="'+(i===idx?'#ffcf6a':'#fffdf6')+'" stroke="'+(v<0?'#b13c20':'#17664d')+'" stroke-width="2.6"/>';
+    out+='</g>';
+  }
+  out+='<g pointer-events="none"><rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="22" rx="6" fill="'+bcol+'"/><text class="callout" text-anchor="middle" x="'+(bx+bw/2)+'" y="'+(by+15)+'">'+bubble+'</text></g></svg>';
+  el.innerHTML=out;
+}</script>
+<script>'use strict';
+(() => {
+  const $=id=>document.getElementById(id), on=(id,fn)=>$(id).addEventListener('click',fn);
+  const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const asInput=n=>(n/100).toFixed(2).replace(/\.00$/,'');
+  const fmt=(n,positive=false)=>(n<0?'−':positive&&n?'+':'')+'$'+(Math.abs(n)/100).toLocaleString('en-CA',{minimumFractionDigits:n%100?2:0,maximumFractionDigits:2});
+  const month=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const day=(s,year=false)=>month[Number(s.slice(5,7))-1]+' '+Number(s.slice(8))+(year?', '+s.slice(0,4):'');
+  const full=s=>day(s,true);
+  const paid=n=>n<0?fmt(-n)+' short':n===0?'at zero':fmt(n)+' ahead';
+  let p=Due.sample(),personal=false,a,points,index=0,multiYear=false;
+  const date=s=>day(s,multiYear);
+  const net=()=>p.tuition-p.credit;
+
+  const iconArrow='<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg>';
+  function drawPoint(i){
+    index=Math.max(0,Math.min(points.length-1,i));
+    const row=points[index];
+    $('prev').disabled=index===0;$('next').disabled=index===points.length-1;
+    $('pointRead').innerHTML=(row.date?date(row.date)+' · ':'')+esc(row.name)+' <small> &nbsp;→&nbsp; </small> <span class="'+(row.balance<0?'debt':'')+'">'+fmt(row.balance)+'</span>';
+    document.querySelectorAll('.item').forEach((btn,j)=>btn.classList.toggle('active',j===index));
+    cashChart($('chart'),points,index,fmt,day);
+  }
+  function ledger(){
+    const c=a.current;
+    $('items').innerHTML=points.map((r,i)=>{
+      const label=(r.date?full(r.date):'Opening')+', '+r.name+', '+fmt(r.amount,i>0)+', balance '+fmt(r.balance)+'. Edit';
+      const amount=i===0?'neutral':r.amount>0?'up':'';
+      return '<button type="button" class="item'+(r===c.lowest&&c.gap?' bad':'')+'" data-i="'+i+'" aria-label="'+esc(label)+'"><span class="day">'+(i?day(r.date)+(multiYear?'<br>'+r.date.slice(0,4):''):'Start')+'</span><span class="title">'+esc(r.name)+'</span><span class="amt '+amount+'">'+fmt(r.amount,i>0)+'</span></button>';
+    }).join('');
+    $('minimum').textContent=fmt(c.low);$('balance').textContent=fmt(c.end);
+    $('minimum').classList.toggle('negative',c.low<0);
+    $('balance').classList.toggle('negative',c.end<0);
+    $('status').textContent=(personal?'Custom':'Example')+' · CAD';
+    const years=points.slice(1).map(r=>r.date.slice(0,4));
+    $('years').textContent=multiYear?years[0]+'–'+years.at(-1):years[0];
+    $('feeCaption').textContent=(p.split?'The first payment includes a '+fmt(p.fee)+' example fee. ':'')+
+      (p.credit?fmt(p.credit)+' credited directly against tuition. ':'')+
+      (p.reserve?fmt(p.reserve)+' held back from '+fmt(p.opening)+'. All balances exclude that cushion. ':'')+
+      (p.exclude&&p.aid?'Cash aid excluded. ':'')+'Bills come before deposits on the same day.';
+    $('add').disabled=p.entries.length>=60;
+  }
+  function compare(){
+    $('compare').hidden=!a.trial;
+    if(!a.trial){$('compare').replaceChildren();return;}
+    const num=n=>'<td class="'+(n<0?'negative':'')+'">'+fmt(n)+'</td>';
+    const row=(name,result)=>'<tr'+(a.current===result?' class="isPlan"':'')+'><th scope="row">'+name+'</th>'+num(result.low)+num(result.end)+'</tr>';
+    $('compare').innerHTML='<table aria-label="Full payment and split compared"><thead><tr><th scope="col">Plan</th><th scope="col">Lowest</th><th scope="col">Final</th></tr></thead><tbody>'+row('In full',a.base)+row('Split',a.trial)+'</tbody></table>';
+  }
+  function cutoff(){
+    const d=a.deadline;
+    const out=$('deadline');out.className='';
+    if(d.kind==='by'){
+      const late=p.exclude||a.arrival>d.day;
+      if (late) out.className='late';
+      out.innerHTML='To cover every bill, aid must clear by <b>'+date(d.day)+'</b>.'+
+        (!p.exclude&&d.buffer>=0&&d.buffer<=30&&d.buffer>=p.delay?
+          ' '+(d.buffer===p.delay?'One day later leaves a gap.':(d.buffer-p.delay)+' more day'+(d.buffer-p.delay===1?'':'s')+' of leeway.'):'');
+    }else if(d.kind==='insufficient'){
+      out.textContent='Even an earlier deposit leaves a '+fmt(d.extra)+' gap.';
+    }else if(d.kind==='optional')out.textContent='These bills fit even without the aid deposit.';
+    else if(d.kind==='before')out.textContent='The deposit would need to arrive before the first bill.';
+    else out.textContent='';
+  }
+  function describe(){
+    const c=a.current;
+    const deficit=c.gap>0,amount=deficit?c.gap:c.low;
+    const headline=$('headline');
+    headline.className=(deficit?'':'good ')+(fmt(amount).length>8?'long':'');
+    headline.innerHTML=deficit?'Short by <em>'+fmt(c.gap)+'.</em>':!amount?'Right at <em>zero.</em>':'<em>'+fmt(c.low)+'</em> to spare.';
+    const lowPoint=c.lowest?'<b>'+date(c.lowest.date)+'</b>':'the start';
+    let desc;
+    if(deficit) {
+      const entry=c.first===c.lowest?'':(' You first go below zero on <b>'+date(c.first.date)+'</b>.');
+      const reason=c.lowest.key==='tuition'&&!p.split?'Tuition is due':c.lowest.key==='second'?'The second payment is due':'Your balance is lowest';
+      const when=a.arrival&&a.arrival>c.lowest.date&&c.lowest.key==='tuition'?', before your aid clears on <b>'+date(a.arrival)+'</b>':'';
+      desc=reason+' on '+lowPoint+when+'.'+entry+' You finish <b>'+paid(c.end)+'</b>.';
+    } else {
+      desc='Your lowest balance is '+(c.lowest?'on '+lowPoint:'at the start')+'. You finish <b>'+paid(c.end)+'</b>'+
+        (p.split&&p.fee?' after a '+fmt(p.fee)+' fee':'')+'.';
+    }
+    if(p.reserve)desc+=' These figures set aside '+fmt(p.reserve)+'.';
+    $('detail').innerHTML=desc;
+  }
+  function proposal(){
+    const {base,trial,rule,alternative}=a;
+    let title='',note='',action='',apply=null;
+    const gap=base.gap;
+    if(!gap){
+      title='The full payment fits.';
+      note='With these dates, your balance stays at or above zero without a split.'+
+        (p.fee&&a.net?' A split would cost another '+fmt(p.fee)+'.':'')+
+        (p.aid&&!p.exclude?' Try excluding the aid deposit to see what changes.':'');
+      if(p.split){ action='Back to full payment';apply=()=>selectSplit(false); }
+    }else if(base.end<0){
+      title='Moving a date won’t cover it.';
+      note='The full-payment plan ends '+fmt(-base.end)+' short, even after the last entry. Check for missing income or other aid before comparing dates.';
+    }else if(!a.net || (!rule.ok && rule.reason==='early')){
+      title='Check the earlier bills.';
+      note='The balance first falls below zero on '+date(base.first.date)+'. '+(!a.net?'Tuition is already covered.':'Moving a tuition payment cannot change a bill that comes first.');
+    }else if(rule.ok){
+      const example='The '+fmt(p.fee)+' example fee is due with the first payment. ';
+      if(!p.split || p.moved<rule.need){
+        title='Could a split close the gap?';
+        note='At least '+fmt(rule.need)+' would need to move to '+date(p.later)+' to keep your balance at or above zero. '+example;
+        action='Try '+fmt(rule.need)+' later';
+        apply=()=>{p.moved=rule.need;selectSplit(true)};
+      }else{
+        title='The split covers the gap.';
+        note='Moving '+fmt(p.moved)+' to '+date(p.later)+' leaves '+fmt(trial.low)+' at the lowest point. '+
+          (p.moved>rule.need?'The smallest amount that works is '+fmt(rule.need)+'. ':'This is the smallest amount that works. ')+
+          'Confirm the date and fee with your school.';
+        if(p.moved>rule.need){action='Test the minimum';apply=()=>{p.moved=rule.need;render()};}
+      }
+    }else if(alternative){
+      title=date(p.later)+' is too soon.';
+      note='Changing the amount alone won’t work. The first later date that could cover every bill is '+date(alternative.later)+', moving at least '+fmt(alternative.need)+' with a '+fmt(p.fee)+' fee. Ask if that date is possible.';
+      action='Try '+date(alternative.later);
+      apply=()=>{p.later=alternative.later;p.moved=alternative.need;selectSplit(true)};
+    }else{
+      title='A split alone won’t fix this.';
+      note=base.end<p.fee?'Even the final balance cannot cover the '+fmt(p.fee)+' example fee.':'Moving the full tuition amount still leaves a gap. Check the other bills and ask about support.';
+    }
+    $('atitle').textContent=title;$('why').textContent=note;
+    $('try').hidden=!apply;$('try').innerHTML=action+' '+iconArrow;$('try').onclick=apply;
+  }
+  function render(){
+    a=Due.analyze(p);
+    const c=a.current,rows=c.rows;
+    const available=p.opening-p.reserve;
+    points=[{key:'start',name:p.reserve?'Available cash':'Starting cash',source:'plan',amount:available,balance:available},...rows];
+    $('ctitle').textContent=p.reserve?'Cash above your cushion':'Cash after each transaction';
+    $('cushion').textContent=p.reserve?'Edit cushion · '+fmt(p.reserve):'Keep some cash aside';
+    multiYear=new Set([...rows.map(r=>r.date),p.due,p.later,p.release,...(a.alternative?[a.alternative.later]:[])].map(d=>d.slice(0,4))).size>1;
+    $('once').setAttribute('aria-pressed',String(!p.split));
+    $('split').setAttribute('aria-pressed',String(p.split));
+    $('split').disabled=!a.net;
+    $('lag').hidden=!p.aid;
+    $('delay').value=p.delay;$('delay').style.setProperty('--fill',p.delay/30*100+'%');$('delay').disabled=p.exclude;
+    $('exclude').checked=p.exclude;
+    const timing=p.delay?p.delay+(p.delay===1?' day late':' days late'):'On time';
+    $('delay').setAttribute('aria-valuetext',timing);
+    $('offset').textContent=p.exclude?'Excluded':timing;
+    $('deposit').textContent=!a.arrival?'Deposit left out':fmt(p.aid)+' on '+date(a.arrival);
+    $('mine').innerHTML=(personal?'Edit my plan':'Use my numbers')+' '+iconArrow;
+    describe();ledger();compare();cutoff();proposal();
+    drawPoint(c.lowest?points.indexOf(c.lowest):0);
+  }
+  function selectSplit(value){
+    if(value && !p.moved) return planDialog(false,true);
+    p.split=value;render();
+  }
+  const dlg=$('dialog'),form=$('form'),body=$('formBody');
+  function show(title,html,saveFn,button='Save changes',removeFn){
+    $('title').textContent=title;body.innerHTML=html;$('error').textContent='';
+    $('save').textContent=saveFn?button:'Done';$('cancel').hidden=!saveFn;
+    $('remove').hidden=!removeFn;
+    $('remove').onclick=removeFn?()=>{removeFn();dlg.close()}:null;
+    form.onsubmit=e=>{
+      e.preventDefault();
+      try {if(saveFn)saveFn(Object.fromEntries(new FormData(form)));dlg.close();}
+      catch(err){$('error').textContent=err.message;}
+    };
+    dlg.showModal();dlg.scrollTop=0;
+  }
+  const money=(id,label,value)=>'<label class="field">'+label+'<input inputmode="decimal" maxlength="13" required name="'+id+'" value="'+(value===null?'':asInput(value))+'"></label>';
+  const calendar=(id,label,value)=>'<label class="field">'+label+'<input type="date" min="1900-01-01" max="2199-12-31" required name="'+id+'" value="'+value+'"></label>';
+  function commit(next){
+    Due.validate(next);p=next;personal=true;render();
+  }
+  function planDialog(start=false,enable=false){
+    const q=start?{...Due.sample(),opening:null,tuition:null,aid:0,credit:0,moved:0,fee:0,due:'',later:'',release:'',entries:[]}:p;
+    const intro=start?'Start with a blank plan. Saving replaces the fictional entries. You can add rent, pay and other items next.':'Use amounts in Canadian dollars. Enter dates in any order. Only the later payment must come after the due date.';
+    const info='<p class="helper">'+intro+'</p>';
+    const html=info+'<div class="fields">'+money('opening','Starting cash',q.opening)+money('reserve','Keep aside',q.reserve)+calendar('due','Tuition due',q.due)+money('tuition','Tuition before credits',q.tuition)+money('credit','Credit already applied',q.credit)+
+      money('aid','Cash aid expected',q.aid)+calendar('release','Expected deposit',q.release).replace('required','')+'</div>'+
+      '<p class="helper">Money kept aside comes off starting cash. Only count a school credit if it already reduced the bill. Enter just the cash coming to your bank as aid. The delay slider applies to the expected deposit date.</p>'+
+      '<h3>Possible split</h3><div class="fields">'+money('moved','Amount to pay later',q.moved)+calendar('later','Pay the rest on',q.later).replace('required','')+
+      money('fee','Fee on first date',q.fee)+'<label class="check"><input type="checkbox" name="split" '+(q.split||enable?'checked':'')+'> Use the split</label></div>'+
+      '<p class="helper">Leave the later date blank to model 14 days after tuition. Use zero for no fee. This calculator cannot arrange payments.</p>';
+    show(start?'Use my numbers':'Edit the plan',html,v=>{
+      const aid=Due.cents(v.aid);
+      if(aid&&!v.release)throw Error('Add the date when cash aid is expected.');
+      const next={...q,tuition:Due.cents(v.tuition),credit:Due.cents(v.credit),opening:Due.cents(v.opening),reserve:Due.cents(v.reserve),aid,
+        due:v.due,release:v.release||v.due,moved:Due.cents(v.moved),fee:Due.cents(v.fee),later:v.later||Due.plus(v.due,14),split:!!v.split,
+        delay:aid&&q.aid?q.delay:0,exclude:aid&&q.aid?q.exclude:false};
+      commit(next);
+    },start?'Create my plan':'Save plan');
+  }
+  function itemDialog(i){
+    const edit=i!==undefined,q=edit?p.entries[i]:{name:'',amount:0,date:p.due};
+    const html='<div class="fields"><label class="field wide">Name<input required maxlength="46" name="name" placeholder="e.g. Rent" value="'+esc(q.name)+'"></label>'+
+      '<label class="field">Type<select name="direction"><option value="-1">Bill or expense</option><option value="1" '+(q.amount>0?'selected':'')+'>Income</option></select></label>'+
+      money('amount','Amount (CAD)',edit?Math.abs(q.amount):null)+calendar('date','Date',q.date)+'</div>'+
+      '<p class="helper">Use an amount above zero. The transaction type sets the sign.</p>';
+    show(edit?'Edit transaction':'Add transaction',html,v=>{
+      const next={name:v.name.trim(),date:v.date,amount:Due.cents(v.amount)*Number(v.direction)};
+      const entries=p.entries.slice();entries[edit?i:entries.length]=next;
+      commit({...p,entries});
+    },edit?'Save item':'Add item',edit?()=>commit({...p,entries:p.entries.filter((_,j)=>i!==j)}):null);
+  }
+  function questions(){
+    const pick=a.rule.ok && a.rule.need?{later:p.later,need:a.rule.need}:a.alternative;
+    const lines=['Hi, I’m checking my tuition payment dates.'];
+    if(net()) lines.push('My remaining tuition is '+fmt(net())+' CAD, due '+full(p.due)+'.');
+    if(net()&&pick&&a.base.gap) lines.push('Could I pay '+fmt(net()-pick.need)+' on the due date and the remaining '+fmt(pick.need)+' on '+full(pick.later)+'? What fee would apply, and when would it be due?');
+    else if(net()) lines.push('Are there payment options or emergency supports I could ask about?');
+    if(p.aid||p.credit) lines.push('Could you confirm how much aid is applied to tuition, how much comes to my bank and when it should be available?');
+    lines.push('Thanks for your help.');
+    show('Questions for my school','<p class="helper">Review these questions before using them. No message is sent. This note leaves out your bank balance and other transactions.</p><textarea aria-label="Questions to review" readonly rows="9">'+esc(lines.join('\n\n'))+'</textarea>');
+  }
+  function explain(){
+    const sum=sign=>p.entries.filter(r=>Math.sign(r.amount)===sign).reduce((s,r)=>s+r.amount,0);
+    const calc=(label,value)=>'<div class="calc"><span>'+label+'</span><b>'+fmt(value)+'</b></div>';
+    const lines=calc('Starting cash',p.opening)+(p.reserve?calc('Keep aside',-p.reserve):'')+calc('Cash aid counted',p.exclude?0:p.aid)+calc('Other income',sum(1))+calc('Other bills',sum(-1))+
+      calc('Tuition after school credit',-net())+calc('Split fee',p.split?-p.fee:0)+calc('Final balance',a.current.end);
+    show('Follow the money','<p>Starting cash comes before the first transaction. Each step adds one deposit or subtracts one bill. Negative balances show money still needed.</p><h3>Final balance · CAD</h3>'+lines+
+      '<p>Paying in full leaves a low of <b>'+fmt(a.base.low)+'</b>. '+(a.trial?'With the example split, that low is <b>'+fmt(a.trial.low)+'</b>.':'')+'</p>'+
+      '<p>The minimum to move is the largest cash gap from the first due date through the day before the second payment, including the fee. Moving money can’t fix an earlier or later shortfall.</p>'+
+      '<p class="helper">A same-day deposit counts after bills. The chart spaces transactions equally. It does not model elapsed days, interest, overdrafts or school policy.</p>');
+  }
+  on('how',()=>show('How it works','<p>Use the example or start with the cash you have before the first bill. Pick any entry in the ledger to edit it.</p><p>Tap points on the chart or use the arrows to trace the balance. Coral stripes show a shortfall. A positive final balance can hide an earlier gap.</p><p>Choose a split to try paying less on the first date. Move the aid slider or leave out the deposit to test a delay.</p><p>This is a planning exercise. Confirm dates and fees with your school before relying on them. No account, upload, automatic save or payment is involved. Reloading clears your changes.</p>'));
+  on('math',explain);on('ask',questions);
+  on('cushion',()=>show('Leave room for surprises',
+    '<p>Of your '+fmt(p.opening)+' in starting cash, how much should stay untouched? We’ll check every bill against the remaining amount.</p><div class="fields">'+money('reserve','Keep aside (CAD)',p.reserve)+'</div><p class="helper">This sets a planning target. No money moves. Enter 0 to remove the cushion.</p>',
+    v=>{const next={...p,reserve:Due.cents(v.reserve)};Due.validate(next);p=next;render()},'Check the plan'));
+  on('close',()=>dlg.close());on('cancel',()=>dlg.close());
+  on('terms',()=>planDialog(false));on('edit',()=>planDialog(false));on('mine',()=>planDialog(!personal));
+  on('once',()=>selectSplit(false));on('split',()=>selectSplit(true));
+  on('prev',()=>drawPoint(index-1));on('next',()=>drawPoint(index+1));
+  on('add',()=>itemDialog());
+  on('reset',()=>show('Reset the example?','<p>This replaces the numbers in this tab with a fictional student’s budget. Your edits are not saved.</p>',()=>{p=Due.sample();personal=false;render()},'Reset example'));
+  $('delay').addEventListener('input',e=>{p.delay=Number(e.target.value);render()});
+  $('exclude').addEventListener('change',e=>{p.exclude=e.target.checked;render()});
+  $('chart').addEventListener('click',e=>{const g=e.target.closest('g[data-index]');if(g)drawPoint(Number(g.dataset.index))});
+  $('items').addEventListener('click',e=>{
+    const btn=e.target.closest('.item');if(!btn)return;
+    const r=points[Number(btn.dataset.i)];
+    if(r.source==='item') itemDialog(r.i); else planDialog();
+  });
+  render();
+  if(window.ResizeObserver) new ResizeObserver(()=>cashChart($('chart'),points,index,fmt,day)).observe($('chart'));
+  else window.addEventListener('resize',()=>drawPoint(index));
+})();</script>
+</body>
+</html>
